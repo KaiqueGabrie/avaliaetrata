@@ -7,6 +7,7 @@ import {
 } from 'react-native-safe-area-context';
 
 import RodapeNavegacao from '../components/rodape-navegacao';
+import AvisosGlobais from '../components/avisos-globais';
 
 export default function Layout() {
   return (
@@ -98,6 +99,7 @@ export default function Layout() {
       </View>
 
       <RodapeNavegacao />
+      <AvisosGlobais />
     </SafeAreaProvider>
   );
 }

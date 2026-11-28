@@ -1,29 +1,73 @@
-import { Alert, Platform } from 'react-native';
 import type { AlertButton } from 'react-native';
 
-/** Alert.alert não abre diálogos no React Native Web. */
+export type AvisoRegistro = {
+  id: number;
+  titulo: string;
+  mensagem?: string;
+  botoes: AlertButton[];
+};
+
+let proximoId = 1;
+
+let fila: AvisoRegistro[] = [];
+
+const ouvintes = new Set<() => void>();
+
+function notificar() {
+  ouvintes.forEach(ouvinte => ouvinte());
+}
+
+export function inscreverAvisos(ouvinte: () => void) {
+  ouvintes.add(ouvinte);
+
+  return () => {
+    ouvintes.delete(ouvinte);
+  };
+}
+
+export function obterAvisoAtual(): AvisoRegistro | null {
+  return fila[0] ?? null;
+}
+
+export function responderAviso(
+  id: number,
+  indice: number,
+) {
+  const aviso = fila[0];
+
+  if (!aviso || aviso.id !== id) return;
+
+  const botao = aviso.botoes[indice];
+
+  if (!botao) return;
+
+  fila = fila.slice(1);
+
+  notificar();
+
+  botao.onPress?.();
+}
+
 export const Aviso = {
-  alert(titulo: string, mensagem?: string, botoes?: AlertButton[]): void {
-    if (Platform.OS !== 'web') {
-      Alert.alert(titulo, mensagem, botoes);
-      return;
-    }
+  alert(
+    titulo: string,
+    mensagem?: string,
+    botoes?: AlertButton[],
+  ): void {
+    const opcoes = botoes?.length
+      ? botoes.map(botao => ({ ...botao }))
+      : [{ text: 'Entendido' }];
 
-    const texto = [titulo, mensagem].filter(Boolean).join('\n\n');
-    const opcoes = botoes ?? [];
-    const cancelar = opcoes.find((botao) => botao.style === 'cancel');
-    const acao = opcoes.find((botao) => botao.style !== 'cancel');
+    fila = [
+      ...fila,
+      {
+        id: proximoId++,
+        titulo,
+        mensagem,
+        botoes: opcoes,
+      },
+    ];
 
-    if (cancelar && acao) {
-      if (window.confirm(texto)) {
-        acao.onPress?.();
-      }
-      return;
-    }
-
-    window.alert(texto);
-    if (opcoes.length === 1) {
-      opcoes[0].onPress?.();
-    }
+    notificar();
   },
 };

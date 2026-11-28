@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
     marginBottom: 8,
   },
   subtitulo: {
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   cabecalho: {
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
   },
   alerta: {
     fontSize: 12,

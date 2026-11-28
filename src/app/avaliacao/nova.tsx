@@ -1378,11 +1378,36 @@ export default function NovaAvaliacaoScreen() {
           {Object.keys(resultados).length === 0 ? (
             <Text style={styles.texto}>Nenhuma análise disponível nesta tela.</Text>
           ) : null}
-          {Object.entries(resultados).map(([modelo, item]) => {
+          <View style={styles.resumoResultados05B}>
+            <Text style={styles.subtitulo}>
+              {
+                Object.values(resultados).filter(
+                  item => item.sucesso && item.resposta
+                ).length
+              } de {Object.keys(resultados).length}
+              {' '}modelos responderam com sucesso
+            </Text>
+
+            <Text style={styles.textoMenor}>
+              Selecione o relatório que deseja revisar.
+              A confiança autodeclarada não representa
+              precisão clínica comprovada.
+            </Text>
+          </View>
+
+          <View style={styles.gradeResultados05B}>
+          {Object.entries(resultados).sort(
+            ([a], [b]) =>
+              ['openai', 'gemini', 'kimi'].indexOf(a) -
+              ['openai', 'gemini', 'kimi'].indexOf(b),
+          ).map(([modelo, item]) => {
             const nome = nomesModelos[modelo.toLowerCase()] || modelo.toUpperCase();
             const confianca = item.resposta?.confianca_avaliacao_percentual;
             return (
-              <View key={modelo} style={styles.card}>
+              <View
+                key={modelo}
+                style={styles.cartaoResultado05B}
+              >
                 <Text style={styles.subtitulo}>{nome}</Text>
                 {item.sucesso && item.resposta ? (
                   <>
@@ -1400,10 +1425,46 @@ export default function NovaAvaliacaoScreen() {
                       <Text style={styles.botaoTexto}>Selecionar para revisão</Text>
                     </TouchableOpacity>
                   </>
-                ) : <Text style={styles.erro}>Análise indisponível.</Text>}
+                ) : (
+                  <>
+                    <View style={styles.semResultado05B}>
+                      <Text style={styles.erro}>
+                        {
+                          /timeout|tempo limite|tempo de espera|excedeu o limite|timed out/i
+                            .test(item.mensagem_erro || '')
+                            ? 'Tempo limite excedido'
+                            : 'Análise indisponível'
+                        }
+                      </Text>
+
+                      <Text style={styles.textoMenor}>
+                        Os resultados dos demais modelos
+                        permanecem disponíveis.
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      style={styles.botao}
+                      onPress={abrirRelatorio}
+                    >
+                      <Text style={styles.botaoTexto}>
+                        Consultar disponibilidade
+                      </Text>
+                    </TouchableOpacity>
+
+                    <Text style={styles.textoMenor}>
+                      Abra a avaliação registrada para
+                      verificar se este modelo pode
+                      ser recuperado individualmente.
+                    </Text>
+                  </>
+                )}
               </View>
             );
           })}
+          </View>
+
           {resultado ? (
             <>
               <TouchableOpacity
@@ -1446,6 +1507,10 @@ export default function NovaAvaliacaoScreen() {
 
                       {Object.entries(
                         resultado.comparacao_multimodal.componentes
+                      ).sort(
+                        ([a], [b]) =>
+                          'TIMES'.indexOf(a) -
+                          'TIMES'.indexOf(b),
                       ).map(([letra, componente]) => (
                         <View key={letra} style={styles.bloco}>
                           <Text style={styles.rotulo}>
@@ -1453,7 +1518,13 @@ export default function NovaAvaliacaoScreen() {
                           </Text>
                           <Text style={styles.texto}>
                             Comparação descritiva:{' '}
-                            {componente.situacao_descritiva || 'Inconclusiva'}
+                            {({
+                              concordante_parcial: 'Concordância parcial',
+                              divergente: 'Divergente',
+                              inconclusiva: 'Inconclusiva',
+                            } as Record<string, string>)[
+                              componente.situacao_descritiva || ''
+                            ] || 'Inconclusiva'}
                           </Text>
                           <Text style={styles.textoMenor}>
                             Diferença no estado de avaliação:{' '}
@@ -1571,6 +1642,45 @@ export default function NovaAvaliacaoScreen() {
 }
 
 const styles = StyleSheet.create({
+  resumoResultados05B: {
+    padding: 16,
+    backgroundColor: '#eaf2f8',
+    borderColor: '#ccdfec',
+    borderWidth: 1,
+    borderRadius: 12,
+    marginBottom: 14,
+  },
+
+  gradeResultados05B: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    gap: 12,
+    marginBottom: 14,
+  },
+
+  cartaoResultado05B: {
+    flex: 1,
+    flexBasis: 245,
+    minWidth: 0,
+    borderWidth: 1,
+    borderColor: '#dbe4ec',
+    borderRadius: 12,
+    backgroundColor: '#ffffff',
+    padding: 14,
+    gap: 8,
+  },
+
+  semResultado05B: {
+    minHeight: 240,
+    backgroundColor: '#f1f5f9',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+
   progressoEtapas: {
     flexDirection: 'row',
     backgroundColor: '#ffffff',

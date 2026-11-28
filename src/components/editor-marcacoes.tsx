@@ -50,12 +50,35 @@ const PROVEDORES: { id: Provedor; nome: string }[] = [
 const cor = (classe: Classe) => CLASSES.find(c => c.id === classe)?.cor || '#64748b';
 const nome = (classe: Classe) => CLASSES.find(c => c.id === classe)?.nome || classe;
 
-function Botao({ texto, onPress, ativo, desabilitado = false }: {
-  texto: string; onPress: () => void; ativo?: boolean; desabilitado?: boolean;
+function Botao({
+  texto,
+  onPress,
+  ativo,
+  desabilitado = false,
+  principal = false,
+}: {
+  texto: string;
+  onPress: () => void;
+  ativo?: boolean;
+  desabilitado?: boolean;
+  principal?: boolean;
 }) {
   return <TouchableOpacity onPress={onPress} disabled={desabilitado}
-    accessibilityRole="button" style={[styles.botao, ativo && styles.botaoAtivo, desabilitado && styles.desabilitado]}>
-    <Text style={[styles.botaoTexto, ativo && styles.botaoTextoAtivo]}>{texto}</Text>
+    accessibilityRole="button"
+    accessibilityState={{ disabled: desabilitado }}
+    style={[
+      styles.botao,
+      ativo && styles.botaoAtivo,
+      principal && styles.botaoPrincipal06,
+      desabilitado && styles.desabilitado,
+    ]}>
+    <Text style={[
+      styles.botaoTexto,
+      ativo && styles.botaoTextoAtivo,
+      principal && styles.textoPrincipal06,
+    ]}>
+      {texto}
+    </Text>
   </TouchableOpacity>;
 }
 
@@ -301,12 +324,17 @@ export default function EditorMarcacoes({ pacienteId, analiseId }: {
 
   const rev = dados?.revisao;
   return <View style={styles.card}>
-    <TouchableOpacity onPress={() => setAberto(v => !v)} accessibilityRole="button">
+    <TouchableOpacity
+      onPress={() => setAberto(v => !v)}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: aberto }}
+      style={styles.cabecalhoEditor06}
+    >
       <Text style={styles.titulo}>{aberto ? '▾ Ocultar editor de marcações' : '▸ Editar imagem e validar tecidos (enfermeiro)'}</Text>
     </TouchableOpacity>
     {!aberto ? <View>
       <Text style={styles.legenda}>Importe hipóteses de tecido propostas pela IA, corrija os contornos e confirme ou rejeite cada classe. A fotografia original não é alterada.</Text>
-      {carregando ? <ActivityIndicator size="small" color="#0056b3" /> : null}
+      {carregando ? <ActivityIndicator size="small" color="#005088" /> : null}
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
       {rev ? <View style={styles.estatisticas}>
         <Text style={styles.subtitulo}>Imagem revisada pelo profissional — {rev.status === 'aprovado' ? 'APROVADA' : 'RASCUNHO'}</Text>
@@ -346,7 +374,7 @@ export default function EditorMarcacoes({ pacienteId, analiseId }: {
       </View> : !carregando && !erro ? <Text style={styles.legenda}>Ainda não existe revisão profissional salva nesta avaliação.</Text> : null}
     </View> : null}
     {aberto ? <View>
-      {carregando ? <ActivityIndicator size="large" color="#0056b3" /> : null}
+      {carregando ? <ActivityIndicator size="large" color="#005088" /> : null}
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
       {dados ? <>
         <Text style={styles.legenda}>Estado: {status === 'aprovado' ? 'Aprovado pelo profissional' : status === 'rascunho' ? `Rascunho salvo (versão ${versao})` : 'Sem revisão salva'}. As classes importadas são hipóteses da IA, não diagnósticos. Confira cada região antes de aprovar.</Text>
@@ -365,7 +393,15 @@ export default function EditorMarcacoes({ pacienteId, analiseId }: {
             desabilitado={atualizandoPropostas || carregando || salvando}
           />
         </View> : null}
-        <Text style={styles.subtitulo}>Ferramentas de edição</Text>
+        <View style={styles.cabecalhoFerramentas06}>
+          <Text style={styles.subtitulo}>
+            Ferramentas de edição
+          </Text>
+          <Text style={styles.legenda}>
+            Selecione uma ferramenta para ajustar as marcações.
+            Salve o rascunho antes de aprovar a imagem.
+          </Text>
+        </View>
         <View style={styles.linha}>
           <Botao texto="Desenhar novo polígono" ativo={modo === 'desenhar'} desabilitado={bloqueado}
             onPress={() => { setModo('desenhar'); setVerticeSelecionado(null); }} />
@@ -439,7 +475,7 @@ export default function EditorMarcacoes({ pacienteId, analiseId }: {
         </View> : null}
         {!bloqueado ? <View style={styles.linha}>
           <Botao texto={salvando ? 'Salvando...' : 'Salvar rascunho e gerar imagem'} onPress={() => void salvar()} desabilitado={salvando} />
-          <Botao texto="Aprovar imagem revisada" onPress={aprovar} desabilitado={salvando || status !== 'rascunho'} />
+          <Botao principal texto="Aprovar imagem revisada" onPress={aprovar} desabilitado={salvando || status !== 'rascunho'} />
           <Botao texto="Descartar mudanças locais" onPress={() => void carregar()} desabilitado={salvando} />
         </View> : <View><Text style={styles.aprovado}>Imagem aprovada. Versões anteriores preservadas no histórico de auditoria.</Text><Botao texto="Criar retificação da imagem aprovada" onPress={retificar} desabilitado={salvando} /></View>}
         <Text style={styles.legenda}>A aprovação da imagem é independente da aprovação do relatório T.I.M.E.S. Não se calculam cm² a partir desses polígonos sem referência de escala validada.</Text>
@@ -449,21 +485,64 @@ export default function EditorMarcacoes({ pacienteId, analiseId }: {
 }
 
 const styles = StyleSheet.create({
+  cabecalhoEditor06: {
+    backgroundColor: '#eaf2f8',
+    borderWidth: 1,
+    borderColor: '#ccdfec',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+  },
+
+  cabecalhoFerramentas06: {
+    backgroundColor: '#f0f5f9',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
+    marginVertical: 8,
+  },
+
+  botaoPrincipal06: {
+    backgroundColor: '#005088',
+    borderColor: '#005088',
+  },
+
+  textoPrincipal06: {
+    color: '#ffffff',
+  },
+
   card: { backgroundColor: '#fff', borderColor: '#cbd5e1', borderWidth: 1, borderRadius: 10, padding: 14, marginBottom: 14 },
-  titulo: { fontWeight: 'bold', fontSize: 16, color: '#0056b3', marginBottom: 9 },
+  titulo: { fontWeight: 'bold', fontSize: 16, color: '#005088', marginBottom: 9 },
   subtitulo: { fontWeight: 'bold', fontSize: 13, color: '#1e293b', marginTop: 14, marginBottom: 7 },
   legenda: { fontSize: 12, color: '#475569', lineHeight: 18, marginTop: 6, marginBottom: 6 },
   linha: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 8 },
-  botao: { borderWidth: 1, borderColor: '#93c5fd', borderRadius: 7, paddingHorizontal: 10, paddingVertical: 9, marginBottom: 2 },
-  botaoAtivo: { backgroundColor: '#dbeafe', borderColor: '#0056b3' },
-  botaoTexto: { fontSize: 12, color: '#0056b3', fontWeight: '600' },
+  botao: {
+    borderWidth: 1,
+    borderColor: '#b7c9d5',
+    borderRadius: 9,
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 44,
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
+  botaoAtivo: { backgroundColor: '#dbeafe', borderColor: '#005088' },
+  botaoTexto: { fontSize: 12, color: '#005088', fontWeight: '600' },
   botaoTextoAtivo: { color: '#1d4ed8' },
   desabilitado: { opacity: .45 },
   fotoArea: { position: 'relative', alignSelf: 'center', backgroundColor: '#e2e8f0', overflow: 'hidden', marginTop: 10, marginBottom: 10 },
   foto: { width: '100%', height: '100%', position: 'absolute' },
   vertice: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 3, backgroundColor: '#111827' },
   selecionada: { backgroundColor: '#f8fafc', padding: 10, borderRadius: 8 },
-  estatisticas: { backgroundColor: '#f8fafc', borderRadius: 8, padding: 12, marginTop: 10 },
+  estatisticas: {
+    backgroundColor: '#f5f9fc',
+    borderWidth: 1,
+    borderColor: '#dbe4ec',
+    borderRadius: 10,
+    padding: 14,
+    marginTop: 12,
+  },
   erro: { color: '#b91c1c', fontSize: 13, marginBottom: 10 },
   aprovado: { color: '#15803d', fontWeight: 'bold', marginTop: 10 },
 });

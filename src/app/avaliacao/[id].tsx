@@ -39,6 +39,7 @@ type Relatorio = {
 type Comparacao = {
   id_comparacao: string;
   criado_em: string | null;
+  provedores_comparados?: string[];
   comparacao_multimodal: {
     componentes?: Record<
       string,
@@ -92,6 +93,9 @@ export default function DetalheAvaliacaoScreen() {
   }>();
 
   const selecaoInicialAplicada = useRef('');
+
+  const scrollResultados = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
+  const posicaoRelatorio = useRef(0);
   const [relatorios, setRelatorios] = useState<Relatorio[]>([]);
   const [imagens, setImagens] = useState<ImagensAvaliacao | null>(null);
   const [comparacoes, setComparacoes] = useState<Comparacao[]>([]);
@@ -465,110 +469,213 @@ export default function DetalheAvaliacaoScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.titulo}>Avaliação #{id}</Text>
+    <ScrollView
+      ref={scrollResultados}
+      style={styles.pagina05B}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.cabecalhoResultados05B}>
+        <Text style={styles.textoCabecalho05B}>
+          Avalia & Trata — Resultados
+        </Text>
 
-      {pacienteId ? (
-        <Text style={styles.menor}>Prontuário nº {pacienteId}</Text>
+        <Text style={styles.tituloCabecalho05B}>
+          Avaliação nº {id}
+        </Text>
+
+        {pacienteId ? (
+          <Text style={styles.textoCabecalho05B}>
+            Prontuário nº {pacienteId}
+          </Text>
+        ) : null}
+
+        <Text style={styles.textoCabecalho05B}>
+          Análises automatizadas e revisão profissional.
+        </Text>
+      </View>
+
+      {!carregando && !erro ? (
+        <View style={styles.resumo05B}>
+          {[
+            {
+              titulo: 'Modelos disponíveis',
+              valor: relatorios.length + '/3',
+            },
+            {
+              titulo: 'Relatórios aprovados',
+              valor: String(
+                relatorios.filter(
+                  item => item.status === 'aprovado'
+                ).length
+              ),
+            },
+            {
+              titulo: 'Aguardando aprovação',
+              valor: String(
+                relatorios.filter(
+                  item => item.status !== 'aprovado'
+                ).length
+              ),
+            },
+          ].map(item => (
+            <View
+              key={item.titulo}
+              style={styles.indicador05B}
+            >
+              <Text style={styles.valorIndicador05B}>
+                {item.valor}
+              </Text>
+              <Text style={styles.rotuloIndicador05B}>
+                {item.titulo}
+              </Text>
+            </View>
+          ))}
+        </View>
       ) : null}
 
-      {carregando ? <ActivityIndicator color="#0056b3" size="large" /> : null}
+      {carregando ? <ActivityIndicator color="#005088" size="large" /> : null}
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
 
-      {!carregando && !erro && disponibilidadeIA.length > 0 ? (
-        <View style={styles.card}>
-          <Text style={styles.secao}>
-            Disponibilidade das análises
-          </Text>
+      {!carregando && !erro ? (
+        <ComparacaoConfiancaIA
+          relatorios={relatorios}
+          renderAcoes={nome => {
+            const item = disponibilidadeIA.find(
+              entrada => entrada.provedor === nome,
+            );
 
-          <Text style={styles.menor}>
-            A recuperação individual não substitui
-            relatórios já registrados.
-          </Text>
+            const relatorio = relatorios.find(
+              entrada => entrada.provedor === nome,
+            );
 
-          <View style={styles.gradeDisponibilidade05}>
-            {disponibilidadeIA.map(item => {
-              const disponivel =
-                item.estado === 'disponivel';
+            const disponivel = Boolean(relatorio);
 
-              const processando =
-                recuperandoIA === item.provedor;
+            const processando =
+              recuperandoIA === nome;
 
-              return (
-                <View
-                  key={item.provedor}
-                  style={styles.cardDisponibilidade05}
-                >
-                  <Text style={styles.subtitulo}>
-                    {nomesProvedores05[item.provedor]}
-                  </Text>
+            const estado = disponivel
+              ? 'Relatório disponível'
+              : item
+                ? estadosProvedores05[item.estado] ||
+                  'Relatório indisponível'
+                : 'Sem relatório registrado';
 
-                  <Text style={[
-                    styles.estadoDisponibilidade05,
-                    {
-                      color: disponivel
-                        ? '#15803d'
-                        : '#92400e',
-                    },
-                  ]}>
-                    {processando
-                      ? 'Recuperando análise...'
-                      : estadosProvedores05[item.estado]}
-                  </Text>
+            return (
+              <>
+                <Text style={[
+                  styles.estadoDisponibilidade05,
+                  {
+                    color: disponivel
+                      ? '#15803d'
+                      : '#92400e',
+                  },
+                ]}>
+                  {processando
+                    ? 'Recuperando análise...'
+                    : estado}
+                </Text>
 
-                  {item.pode_recuperar ? (
+                {relatorio ? (
+                  <>
+                    <Text style={styles.menor}>
+                      {relatorio.status === 'aprovado'
+                        ? 'Relatório aprovado'
+                        : relatorio.status === 'em_edicao'
+                          ? 'Revisão em andamento'
+                          : 'Aguardando revisão profissional'}
+                    </Text>
+
                     <TouchableOpacity
                       accessibilityRole="button"
                       disabled={
-                        recuperandoIA !== null ||
                         salvando ||
+                        recuperandoIA !== null ||
                         gerandoMarcacoes ||
                         reprocessandoOpenAI
                       }
                       style={[
                         styles.botaoRecuperar05,
-                        recuperandoIA !== null &&
-                          { opacity: 0.6 },
+                        selecionado === nome &&
+                          styles.botaoSelecionado05B,
                       ]}
-                      onPress={() =>
-                        recuperarRelatorioIA(item)
-                      }
-                    >
-                      {processando ? (
-                        <ActivityIndicator color="#ffffff" />
-                      ) : (
-                        <Text style={styles.textoRecuperar05}>
-                          Tentar novamente
-                        </Text>
-                      )}
-                    </TouchableOpacity>
-                  ) : !disponivel ? (
-                    <Text style={styles.menor}>
-                      Recuperação indisponível para este registro.
-                    </Text>
-                  ) : (
-                    <Text style={styles.menor}>
-                      Disponível para revisão profissional.
-                    </Text>
-                  )}
-                </View>
-              );
-            })}
-          </View>
+                      onPress={() => {
+                        if (selecionado !== nome) {
+                          selecionar(relatorio);
+                        }
 
-          {recuperandoIA ? (
-            <Text style={styles.menor}>
-              Mantenha esta tela aberta durante a recuperação.
-            </Text>
-          ) : null}
+                        scrollResultados.current?.scrollTo({
+                          y: Math.max(
+                            0,
+                            posicaoRelatorio.current - 12,
+                          ),
+                          animated: true,
+                        });
+                      }}
+                    >
+                      <Text style={styles.textoRecuperar05}>
+                        {relatorio.status === 'aprovado'
+                          ? 'Consultar relatório aprovado'
+                          : selecionado === nome
+                            ? 'Continuar revisão'
+                            : 'Selecionar para revisão'}
+                      </Text>
+                    </TouchableOpacity>
+                  </>
+                ) : item?.pode_recuperar ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    disabled={
+                      recuperandoIA !== null ||
+                      salvando ||
+                      gerandoMarcacoes ||
+                      reprocessandoOpenAI
+                    }
+                    style={[
+                      styles.botaoRecuperar05,
+                      recuperandoIA !== null &&
+                        { opacity: 0.6 },
+                    ]}
+                    onPress={() =>
+                      recuperarRelatorioIA(item)
+                    }
+                  >
+                    {processando ? (
+                      <ActivityIndicator color="#ffffff" />
+                    ) : (
+                      <Text style={styles.textoRecuperar05}>
+                        Tentar novamente
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                ) : (
+                  <Text style={styles.menor}>
+                    Recuperação indisponível para este registro.
+                  </Text>
+                )}
+              </>
+            );
+          }}
+        />
+      ) : null}
+
+      {recuperandoIA ? (
+        <View style={styles.card}>
+          <ActivityIndicator color="#005088" />
+          <Text style={styles.menor}>
+            Mantenha esta tela aberta durante a recuperação.
+          </Text>
         </View>
       ) : null}
 
-      {!carregando && !erro && relatorios.length > 0 ? (
-        <ComparacaoConfiancaIA relatorios={relatorios} />
+      {!carregando && !erro && !disponibilidadeIA.length ? (
+        <Text style={styles.menor}>
+          Não foi possível consultar a disponibilidade
+          detalhada dos modelos.
+        </Text>
       ) : null}
 
-      {imagens ? (
+      {!carregando && !erro && imagens ? (
         <FotografiasAvaliacao
           alertasContornos={Object.fromEntries(
             relatorios.map(relatorio => [
@@ -588,35 +695,41 @@ export default function DetalheAvaliacaoScreen() {
         />
       ) : null}
 
-      {pacienteId && id ? (
-        <EditorMarcacoes pacienteId={pacienteId} analiseId={id} />
-      ) : null}
-
-      <Text style={styles.secao}>Relatórios das IAs</Text>
-
-      {!carregando && !relatorios.length ? (
-        <Text style={styles.menor}>Nenhum relatório salvo nesta avaliação.</Text>
-      ) : null}
-
-      {relatorios.map(relatorio => (
-        <TouchableOpacity
-          key={relatorio.provedor}
-          style={[styles.card, selecionado === relatorio.provedor && styles.ativo]}
-          onPress={() => selecionar(relatorio)}
-        >
-          <Text style={styles.subtitulo}>{relatorio.provedor.toUpperCase()}</Text>
-          <Text style={styles.menor}>
-            {relatorio.status === 'aprovado'
-              ? 'Aprovado'
-              : relatorio.status === 'em_edicao'
-                ? 'Em edição'
-                : 'Aguardando revisão profissional'}
+      {!carregando && !erro && pacienteId && id ? (
+        <View>
+          <Text style={styles.secao}>
+            Revisão profissional da imagem
           </Text>
-          <Text style={styles.menor}>Toque para visualizar e revisar</Text>
-        </TouchableOpacity>
-      ))}
 
-      {relatorioAtual ? (
+          <EditorMarcacoes
+            pacienteId={pacienteId}
+            analiseId={id}
+          />
+        </View>
+      ) : null}
+
+      <View
+        onLayout={evento => {
+          posicaoRelatorio.current =
+            evento.nativeEvent.layout.y;
+        }}
+      >
+        <Text style={styles.secao}>
+          Revisão do relatório profissional
+        </Text>
+
+        {!carregando && !erro && !relatorioAtual ? (
+          <View style={styles.card}>
+            <Text style={styles.menor}>
+              Selecione um dos relatórios disponíveis
+              nos cartões acima para consultar os
+              resultados e realizar a revisão.
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      {!carregando && !erro && relatorioAtual ? (
         <View style={styles.card}>
           <Text style={styles.subtitulo}>
             Descrição — {relatorioAtual.provedor.toUpperCase()}
@@ -637,8 +750,15 @@ export default function DetalheAvaliacaoScreen() {
           />
 
           {relatorioAtual.alertas_validacao?.length ? (
-            <View style={styles.item}>
-              <Text style={styles.subtitulo}>Alertas de validação técnica</Text>
+            <View style={styles.alertasTecnicos06}>
+              <Text style={styles.tituloAlerta06}>
+                Alertas de validação técnica
+              </Text>
+
+              <Text style={styles.menor}>
+                Confira os alertas antes da aprovação.
+                Eles não representam uma confirmação clínica.
+              </Text>
 
               {relatorioAtual.alertas_validacao.map((alerta, indice) => (
                 <Text key={indice} style={styles.menor}>
@@ -669,7 +789,16 @@ export default function DetalheAvaliacaoScreen() {
 
           {relatorioAtual.status === 'aprovado' ? (
             <>
-              <Text style={styles.aprovado}>Relatório aprovado. Edição bloqueada.</Text>
+              <View style={styles.aprovacaoConcluida06}>
+                <Text style={styles.aprovado}>
+                  Relatório aprovado
+                </Text>
+
+                <Text style={styles.menor}>
+                  A edição está bloqueada.
+                  O documento pode ser consultado e exportado.
+                </Text>
+              </View>
 
               {id && pacienteId ? (
                 <BotaoRelatorioPdf
@@ -683,11 +812,45 @@ export default function DetalheAvaliacaoScreen() {
             </>
           ) : (
             <>
-              <TouchableOpacity style={styles.botao} onPress={salvar} disabled={salvando}>
-                <Text style={styles.botaoTexto}>Salvar revisão</Text>
+              <View style={styles.orientacaoRevisao06}>
+                <Text style={styles.subtitulo}>
+                  Finalizar revisão profissional
+                </Text>
+
+                <Text style={styles.menor}>
+                  Confira o conteúdo e salve eventuais alterações
+                  antes de aprovar o relatório.
+                </Text>
+
+                <Text style={styles.menor}>
+                  A aprovação do relatório é independente
+                  da aprovação das marcações da fotografia.
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={[
+                  styles.botaoSecundario06,
+                  salvando && { opacity: 0.5 },
+                ]}
+                onPress={salvar}
+                disabled={salvando}
+              >
+                <Text style={styles.textoSecundario06}>
+                  {salvando ? 'Aguarde...' : 'Salvar revisão'}
+                </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.botao} onPress={aprovar} disabled={salvando}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={[
+                  styles.botao,
+                  salvando && { opacity: 0.5 },
+                ]}
+                onPress={aprovar}
+                disabled={salvando}
+              >
                 <Text style={styles.botaoTexto}>
                   {gerarPdfAoAprovar ? 'Confirmar e Gerar Relatório' : 'Aprovar relatório'}
                 </Text>
@@ -707,8 +870,18 @@ export default function DetalheAvaliacaoScreen() {
         <Text style={styles.menor}>Nenhuma comparação disponível nesta avaliação.</Text>
       ) : null}
 
-      {comparacoes.map(comparacao => (
+      {(!carregando && !erro ? comparacoes : []).map(comparacao => (
         <View key={comparacao.id_comparacao} style={styles.card}>
+          {comparacao.provedores_comparados?.length ? (
+            <Text style={styles.menor}>
+              Modelos comparados: {
+                comparacao.provedores_comparados
+                  .map(nome => nomesProvedores05[nome] || nome)
+                  .join(', ')
+              }
+            </Text>
+          ) : null}
+
           {Object.entries(
             comparacao.comparacao_multimodal?.componentes || {},
           ).sort(
@@ -717,8 +890,24 @@ export default function DetalheAvaliacaoScreen() {
               'TIMES'.indexOf(b),
           ).map(
             ([letra, item]) => (
-              <View key={letra} style={styles.item}>
-                <Text style={styles.subtitulo}>{letra} — {item.nome || ''}</Text>
+              <View
+                key={letra}
+                style={styles.componenteTimes05B}
+              >
+                <View style={styles.tituloTimes05B}>
+                  <View style={styles.letraTimes05B}>
+                    <Text style={styles.textoLetraTimes05B}>
+                      {letra}
+                    </Text>
+                  </View>
+
+                  <Text style={[
+                    styles.subtitulo,
+                    { flex: 1 },
+                  ]}>
+                    {item.nome || letra}
+                  </Text>
+                </View>
                 <Text style={styles.menor}>
                   Situação descritiva: {
                     situacoesTimes05[
@@ -744,6 +933,151 @@ export default function DetalheAvaliacaoScreen() {
 }
 
 const styles = StyleSheet.create({
+  alertasTecnicos06: {
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#f0d89c',
+    borderRadius: 10,
+    padding: 16,
+    marginVertical: 14,
+  },
+
+  tituloAlerta06: {
+    color: '#92400e',
+    fontWeight: '700',
+    fontSize: 15,
+    marginBottom: 8,
+  },
+
+  orientacaoRevisao06: {
+    borderTopWidth: 1,
+    borderTopColor: '#dbe4ec',
+    paddingTop: 18,
+    marginTop: 14,
+    marginBottom: 14,
+    gap: 5,
+  },
+
+  botaoSecundario06: {
+    borderWidth: 1,
+    borderColor: '#005088',
+    backgroundColor: '#ffffff',
+    borderRadius: 9,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 14,
+    marginBottom: 10,
+  },
+
+  textoSecundario06: {
+    color: '#005088',
+    fontWeight: '700',
+    fontSize: 14,
+  },
+
+  aprovacaoConcluida06: {
+    backgroundColor: '#f0fdf4',
+    borderWidth: 1,
+    borderColor: '#bbf7d0',
+    borderRadius: 10,
+    padding: 16,
+    marginVertical: 12,
+  },
+
+  pagina05B: {
+    flex: 1,
+    backgroundColor: '#f5f7fa',
+  },
+
+  cabecalhoResultados05B: {
+    backgroundColor: '#005088',
+    borderRadius: 14,
+    padding: 22,
+    gap: 8,
+    marginBottom: 16,
+  },
+
+  tituloCabecalho05B: {
+    fontSize: 25,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+
+  textoCabecalho05B: {
+    color: '#dce9f2',
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
+  resumo05B: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 12,
+  },
+
+  indicador05B: {
+    flex: 1,
+    flexBasis: 95,
+    minWidth: 0,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#dbe4ec',
+    borderRadius: 12,
+    alignItems: 'center',
+    padding: 14,
+    gap: 7,
+  },
+
+  valorIndicador05B: {
+    fontSize: 23,
+    fontWeight: '700',
+    color: '#005088',
+  },
+
+  rotuloIndicador05B: {
+    color: '#64748b',
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 17,
+  },
+
+  botaoSelecionado05B: {
+    backgroundColor: '#003b65',
+  },
+
+  componenteTimes05B: {
+    backgroundColor: '#f5f9fc',
+    borderWidth: 1,
+    borderColor: '#dbe4ec',
+    borderRadius: 10,
+    padding: 14,
+    marginVertical: 5,
+  },
+
+  tituloTimes05B: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+
+  letraTimes05B: {
+    width: 34,
+    height: 34,
+    backgroundColor: '#005088',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  textoLetraTimes05B: {
+    color: '#ffffff',
+    fontWeight: '700',
+    fontSize: 16,
+  },
+
   gradeDisponibilidade05: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -785,28 +1119,30 @@ const styles = StyleSheet.create({
   },
 
   container: {
+    width: '100%',
+    maxWidth: 1240,
+    alignSelf: 'center',
     padding: 18,
     paddingBottom: 60,
-    backgroundColor: '#f8fafc',
     flexGrow: 1,
   },
   titulo: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
     marginBottom: 8,
   },
   secao: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
     marginTop: 18,
     marginBottom: 10,
   },
   subtitulo: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
     marginBottom: 5,
   },
   menor: {
@@ -824,7 +1160,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   ativo: {
-    borderColor: '#0056b3',
+    borderColor: '#005088',
     backgroundColor: '#eff6ff',
   },
   item: {
@@ -843,7 +1179,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   botao: {
-    backgroundColor: '#0056b3',
+    backgroundColor: '#005088',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',

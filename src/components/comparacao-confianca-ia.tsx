@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import {
     StyleSheet,
     Text,
@@ -19,6 +20,7 @@ type EntradaConfianca = {
 };
 
 type Props = {
+  renderAcoes?: (provedor: string) => ReactNode;
   resultados?: Record<string, ResultadoProvedorIA>;
   relatorios?: Array<{
     provedor: string;
@@ -59,13 +61,18 @@ function formatarPercentual(valor: number): string {
 function CartaoConfianca({
   nome,
   entrada,
+  acoes,
 }: {
   nome: string;
   entrada: EntradaConfianca | undefined;
+  acoes?: ReactNode;
 }) {
   const [expandido, setExpandido] = useState(false);
 
-  const resposta = entrada?.resposta ?? null;
+  const resposta =
+    entrada?.sucesso
+      ? entrada.resposta
+      : null;
   const percentual = obterPercentual(resposta);
 
   const justificativa =
@@ -92,7 +99,7 @@ function CartaoConfianca({
 
         <Text style={styles.percentual}>
           {percentual === null
-            ? 'Não informada'
+            ? '—'
             : formatarPercentual(percentual)}
         </Text>
       </View>
@@ -109,9 +116,11 @@ function CartaoConfianca({
       </View>
 
       <Text style={styles.legenda}>
-        {percentual === null
-          ? 'Percentual não disponível para esta análise'
-          : 'Confiança autodeclarada'}
+        {!entrada?.sucesso
+          ? 'Relatório indisponível'
+          : percentual === null
+            ? 'Confiança não informada'
+            : 'Confiança autodeclarada'}
       </Text>
 
       {temDetalhes ? (
@@ -168,6 +177,12 @@ function CartaoConfianca({
           Justificativa e limitações não disponíveis.
         </Text>
       )}
+
+      {acoes ? (
+        <View style={styles.acoes05B}>
+          {acoes}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -175,6 +190,7 @@ function CartaoConfianca({
 export default function ComparacaoConfiancaIA({
   resultados,
   relatorios,
+  renderAcoes,
 }: Props) {
   const entradas: Record<string, EntradaConfianca> = {};
 
@@ -210,14 +226,16 @@ export default function ComparacaoConfiancaIA({
 
   const temDados = Object.keys(entradas).length > 0;
 
-  if (!temDados) {
+  if (!temDados && !renderAcoes) {
     return null;
   }
 
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>
-        Comparação da confiança das IAs
+        {renderAcoes
+          ? 'Resultados das IAs'
+          : 'Comparação da confiança das IAs'}
       </Text>
 
       <Text style={styles.descricao}>
@@ -232,6 +250,7 @@ export default function ComparacaoConfiancaIA({
             key={chave}
             nome={nome}
             entrada={entradas[chave]}
+            acoes={renderAcoes?.(chave)}
           />
         ))}
       </View>
@@ -248,6 +267,14 @@ export default function ComparacaoConfiancaIA({
 }
 
 const styles = StyleSheet.create({
+  acoes05B: {
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+    marginTop: 16,
+    paddingTop: 14,
+    gap: 10,
+  },
+
   container: {
     borderWidth: 1,
     borderColor: '#cbd5e1',
@@ -259,7 +286,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
     marginBottom: 6,
   },
   descricao: {
@@ -274,8 +301,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cartao: {
-    flexGrow: 1,
-    flexBasis: 250,
+    flex: 1,
+    flexBasis: 260,
     minWidth: 0,
     borderWidth: 1,
     borderColor: '#e2e8f0',
@@ -298,7 +325,7 @@ const styles = StyleSheet.create({
   percentual: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
   },
   trilho: {
     width: '100%',
@@ -310,7 +337,7 @@ const styles = StyleSheet.create({
   preenchimento: {
     height: '100%',
     borderRadius: 10,
-    backgroundColor: '#2563eb',
+    backgroundColor: '#005088',
   },
   legenda: {
     fontSize: 11,
@@ -324,7 +351,7 @@ const styles = StyleSheet.create({
   textoBotao: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#0056b3',
+    color: '#005088',
   },
   detalhes: {
     marginTop: 8,

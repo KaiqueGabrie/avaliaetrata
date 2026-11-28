@@ -374,7 +374,7 @@ export default function FotografiasAvaliacao({
 
             <Text style={styles.legenda}>
               {dados?.mensagem ||
-                'Execute as IAs e gere as visualizações para consultar as regiões propostas.'}
+                'Não há marcações disponíveis para este modelo.'}
             </Text>
 
             {provedor.id === 'openai' &&
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   titulo: {
-    color: '#0056b3',
+    color: '#005088',
     fontSize: 17,
     fontWeight: 'bold',
     marginBottom: 10,
@@ -594,12 +594,12 @@ const styles = StyleSheet.create({
   },
   imagem: {
     width: '100%',
-    height: 260,
+    height: 340,
     backgroundColor: '#f1f5f9',
     borderRadius: 8,
   },
   imagemCompacta: {
-    height: 215,
+    height: 280,
   },
   legenda: {
     color: '#64748b',
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   link: {
-    color: '#0056b3',
+    color: '#005088',
     fontWeight: '600',
     fontSize: 12,
     paddingVertical: 10,
@@ -639,14 +639,14 @@ const styles = StyleSheet.create({
   },
   abaAtiva: {
     backgroundColor: '#dbeafe',
-    borderColor: '#0056b3',
+    borderColor: '#005088',
   },
   abaTexto: {
     color: '#334155',
     fontSize: 12,
   },
   abaTextoAtiva: {
-    color: '#0056b3',
+    color: '#005088',
     fontWeight: 'bold',
   },
   separador: {
@@ -658,19 +658,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 10,
+    alignItems: 'stretch',
+    gap: 12,
   },
   marcacao: {
-    flexGrow: 1,
+    flexGrow: 0,
+    minWidth: 0,
+    padding: 12,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#dbe4ec',
+    borderRadius: 12,
   },
   marcacaoTerco: {
-    width: '32%',
+    flex: 1,
+    flexBasis: '30%',
+    minWidth: 0,
   },
   marcacaoCheia: {
     width: '100%',
   },
   semMarcacao: {
-    minHeight: 130,
+    minHeight: 280,
     padding: 12,
     backgroundColor: '#f8fafc',
     borderRadius: 8,
@@ -689,7 +698,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   botao: {
-    backgroundColor: '#0056b3',
+    backgroundColor: '#005088',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -701,7 +710,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   botaoContorno: {
-    borderColor: '#0056b3',
+    borderColor: '#005088',
     borderWidth: 1,
     padding: 11,
     borderRadius: 8,
@@ -709,7 +718,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   botaoContornoTexto: {
-    color: '#0056b3',
+    color: '#005088',
     fontWeight: 'bold',
   },
 });
