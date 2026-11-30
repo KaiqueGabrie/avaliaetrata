@@ -1,56 +1,302 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# Avalia & Trata
 
-## Get started
+Sistema de apoio à avaliação e ao acompanhamento de lesões cutâneas utilizando inteligência artificial multimodal e revisão profissional.
 
-1. Install dependencies
+## Sobre o projeto
 
-   ```bash
-   npm install
-   ```
+O Avalia & Trata foi desenvolvido como Trabalho de Conclusão de Curso (TCC) de Análise e Desenvolvimento de Sistemas.
 
-2. Start the app
+O sistema tem como objetivo auxiliar profissionais de enfermagem no registro, na organização e na avaliação de informações clínicas relacionadas ao acompanhamento de lesões cutâneas.
 
-   ```bash
-   npx expo start
-   ```
+A aplicação integra modelos de inteligência artificial multimodal para analisar fotografias e informações clínicas, permitindo que o profissional revise, corrija e aprove os resultados apresentados.
 
-In the output, you'll find options to open the app in a
+O sistema possui caráter auxiliar e não substitui a avaliação clínica presencial, o diagnóstico ou o julgamento profissional.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Funcionalidades
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Autenticação de profissionais.
+- Cadastro de enfermeiros mediante código de convite.
+- Gerenciamento de pacientes e prontuários.
+- Registro de anamnese.
+- Gerenciamento de termos de consentimento.
+- Arquivamento e restauração de pacientes.
+- Registro de avaliações clínicas.
+- Captura e envio de fotografias.
+- Análise multimodal por inteligência artificial.
+- Comparação entre diferentes modelos de IA.
+- Avaliação estruturada conforme o instrumento T.I.M.E.S.
+- Apresentação da confiança autodeclarada pelas IAs.
+- Propostas de identificação visual de tecidos.
+- Estimativas geométricas.
+- Editor de marcações e segmentação profissional.
+- Revisão e aprovação de relatórios.
+- Histórico de avaliações.
+- Registro de auditoria.
+- Exportação de relatórios em PDF pela versão web.
 
-## Get a fresh project
+## Tecnologias utilizadas
 
-When you're ready, run:
+### Frontend
 
-```bash
-npm run reset-project
+- React Native
+- Expo
+- Expo Router
+- React Native Web
+- TypeScript
+
+### Backend
+
+- Python
+- FastAPI
+- SQLAlchemy
+- PyMySQL
+- Pydantic
+- OpenCV
+- NumPy
+- Pillow
+
+### Inteligência artificial
+
+- OpenAI
+- Google Gemini
+- Kimi — Moonshot AI
+
+### Banco de dados e armazenamento
+
+- TiDB Cloud Starter
+- Compatibilidade com MySQL
+- Supabase Storage
+
+### Infraestrutura
+
+- Vercel — hospedagem do frontend web.
+- Render — hospedagem do backend.
+- TiDB Cloud — persistência dos dados relacionais.
+- Supabase — armazenamento privado de arquivos.
+- GitHub — versionamento do código-fonte.
+
+## Arquitetura do sistema
+
+```mermaid
+flowchart TD
+    A[Profissional de enfermagem] --> B[Frontend React Native / Expo]
+    B --> C[API FastAPI]
+
+    C --> D[(TiDB Cloud)]
+    C --> E[Supabase Storage]
+
+    C --> F[OpenAI]
+    C --> G[Google Gemini]
+    C --> H[Kimi]
+
+    F --> I[Normalizacao e validacao]
+    G --> I
+    H --> I
+
+    I --> J[Comparacao dos resultados]
+    J --> K[Revisao profissional]
+    K --> L[Aprovacao do relatorio]
+    L --> M[Exportacao em PDF]
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Banco de dados
 
-### Other setup steps
+O banco utiliza uma estrutura relacional compatível com MySQL.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+A estrutura atual possui 12 tabelas:
 
-## Learn more
+| Tabela | Finalidade |
+|---|---|
+| instituicao_saude | Instituições de saúde |
+| enfermeiro | Profissionais cadastrados |
+| enfermeiro_instituicao | Vínculos institucionais |
+| paciente | Cadastro e prontuário |
+| anamnese | Histórico clínico |
+| analise | Avaliações clínicas |
+| imagem | Referências às fotografias |
+| relatorio_ia | Relatórios das inteligências artificiais |
+| historico_edicao | Histórico de alterações |
+| log_auditoria | Registro de operações |
+| comparacoes_multimodais | Comparações entre modelos |
+| termo_consentimento | Metadados dos termos de consentimento |
 
-To learn more about developing your project with Expo, look at the following resources:
+O script de criação das tabelas encontra-se em:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+`backend/sql/tables.sql`
 
-## Join the community
+Inicialmente, o banco foi hospedado na Aiven. Posteriormente, foi migrado para o TiDB Cloud, mantendo a estrutura relacional e a compatibilidade com o backend.
 
-Join our community of developers creating universal apps.
+Em instalações TiDB, devem ser verificadas a habilitação das chaves estrangeiras e a aplicação das restrições CHECK.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Fluxo de avaliação
+
+1. O profissional seleciona ou cadastra um paciente.
+2. Registra as informações clínicas da avaliação.
+3. Adiciona uma fotografia autorizada.
+4. O backend organiza os dados destinados às análises.
+5. Os modelos multimodais produzem respostas independentes.
+6. As respostas são normalizadas e verificadas pelo sistema.
+7. Os resultados são apresentados para comparação.
+8. O profissional revisa as informações e as marcações.
+9. O relatório pode ser aprovado.
+10. Os registros são armazenados para acompanhamento.
+11. O relatório aprovado pode ser exportado em PDF.
+
+## Execução local
+
+### Pré-requisitos
+
+- Node.js e npm.
+- Python 3.13, utilizado nos testes locais.
+- Git.
+- Banco MySQL ou TiDB compatível.
+- Credenciais dos serviços de armazenamento e IA.
+
+### Frontend
+
+Na raiz do projeto:
+
+```bash
+npm install
+npx expo start --web
+```
+
+A variável EXPO_PUBLIC_API_URL pode ser utilizada para configurar o endereço da API.
+
+### Backend
+
+Entre na pasta backend:
+
+```bash
+cd backend
+python -m venv .venv
+```
+
+No Windows, ative o ambiente virtual:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Instale as dependências:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Configure as variáveis de ambiente necessárias e execute:
+
+```bash
+python -m uvicorn main:app --reload
+```
+
+A documentação interativa da API estará disponível em:
+
+http://localhost:8000/docs
+
+Para utilizar o backend local no frontend, configure EXPO_PUBLIC_API_URL com http://localhost:8000 antes de iniciar o Expo.
+
+## Configuração do ambiente
+
+As configurações sensíveis devem ser armazenadas exclusivamente no ambiente do backend.
+
+Principais variáveis:
+
+| Variável | Finalidade |
+|---|---|
+| DB_HOST | Endereço do banco |
+| DB_PORT | Porta do banco |
+| DB_USER | Usuário do banco |
+| DB_PASSWORD | Senha do banco |
+| DB_NAME | Nome do banco |
+| DB_SSL_ENABLED | Ativação da conexão TLS |
+| DB_SSL_CA | Caminho opcional do certificado CA |
+| JWT_SECRET_KEY | Chave de autenticação |
+| REGISTRATION_INVITE_CODE | Código de autorização de cadastro |
+| FRONTEND_URL | Origens autorizadas do frontend |
+| SUPABASE_URL | Endereço do Supabase |
+| SUPABASE_SERVICE_ROLE_KEY | Credencial do armazenamento |
+| SUPABASE_BUCKET | Bucket privado de fotografias |
+| SUPABASE_CONSENT_BUCKET | Bucket privado de consentimentos |
+| STORAGE_REQUIRED | Exigência de armazenamento remoto |
+
+Também devem ser configuradas as credenciais dos provedores de inteligência artificial conforme a implementação do backend.
+
+Para conexões remotas com o TiDB, deve ser utilizada a configuração TLS com verificação do certificado do servidor.
+
+Nenhuma senha, token ou chave privada deve ser incluída no repositório.
+
+## Testes automatizados
+
+### Backend
+
+```bash
+cd backend
+python -m pip install pytest
+python -m pytest -v
+```
+
+### Frontend
+
+Na raiz do projeto:
+
+```bash
+npx tsc --noEmit
+```
+
+### Resultados da validação técnica
+
+Na execução realizada em 30/11/2026:
+
+- 89 testes automatizados do backend aprovados.
+- Nenhum teste automatizado reprovado.
+- Verificação TypeScript concluída sem erros.
+
+Os testes abrangem normalização de respostas, validação de coordenadas, auditoria de contornos, confiança autodeclarada, estimativas geométricas, segmentação profissional e consistência da avaliação T.I.M.E.S.
+
+Também foram realizados testes funcionais de autenticação, prontuários, avaliações, revisão profissional e exportação de relatórios.
+
+Esses resultados representam validação técnica e funcional, não comprovação de eficácia ou precisão clínica.
+
+## Segurança e privacidade
+
+O sistema implementa mecanismos de:
+
+- Autenticação por JWT.
+- Armazenamento de senhas por hash.
+- Restrição de cadastro mediante convite.
+- Controle de acesso aos prontuários.
+- Comunicação criptografada por HTTPS e TLS.
+- Armazenamento privado de fotografias e documentos.
+- URLs temporárias para acesso autorizado aos arquivos.
+- Registro de auditoria.
+- Preservação das fotografias originais.
+- Revisão e aprovação profissional.
+
+Os mecanismos implementados não constituem, isoladamente, certificação de segurança ou comprovação de conformidade integral com a LGPD.
+
+## Limitações
+
+- A qualidade das respostas depende das informações fornecidas e da qualidade das fotografias.
+- Os modelos de inteligência artificial podem apresentar resultados divergentes.
+- A confiança autodeclarada não representa acurácia clínica comprovada.
+- Fotografias bidimensionais não permitem avaliar integralmente todas as características clínicas.
+- As estimativas geométricas não representam necessariamente a área real da lesão.
+- As propostas automatizadas de tecidos e marcações exigem revisão profissional.
+- O funcionamento depende da disponibilidade dos serviços externos.
+- A utilização clínica real exige validação adicional e observância dos requisitos éticos, legais e institucionais.
+
+## Disponibilidade
+
+Frontend:
+
+https://avaliaetrata-backend.vercel.app/
+
+Documentação da API:
+
+https://avalia-trata-api.onrender.com/docs
+
+## Finalidade acadêmica
+
+Projeto desenvolvido para fins acadêmicos, com foco na aplicação de tecnologias de desenvolvimento de software e inteligência artificial como ferramentas de apoio ao profissional de enfermagem.
