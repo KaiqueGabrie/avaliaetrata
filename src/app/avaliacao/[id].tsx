@@ -94,7 +94,7 @@ export default function DetalheAvaliacaoScreen() {
 
   const selecaoInicialAplicada = useRef('');
 
-  const scrollResultados = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
+  const scrollResultados = useRef<ScrollView>(null);
   const posicaoRelatorio = useRef(0);
   const [relatorios, setRelatorios] = useState<Relatorio[]>([]);
   const [imagens, setImagens] = useState<ImagensAvaliacao | null>(null);
@@ -750,15 +750,8 @@ export default function DetalheAvaliacaoScreen() {
           />
 
           {relatorioAtual.alertas_validacao?.length ? (
-            <View style={styles.alertasTecnicos06}>
-              <Text style={styles.tituloAlerta06}>
-                Alertas de validação técnica
-              </Text>
-
-              <Text style={styles.menor}>
-                Confira os alertas antes da aprovação.
-                Eles não representam uma confirmação clínica.
-              </Text>
+            <View style={styles.item}>
+              <Text style={styles.subtitulo}>Alertas de validação técnica</Text>
 
               {relatorioAtual.alertas_validacao.map((alerta, indice) => (
                 <Text key={indice} style={styles.menor}>
@@ -789,16 +782,7 @@ export default function DetalheAvaliacaoScreen() {
 
           {relatorioAtual.status === 'aprovado' ? (
             <>
-              <View style={styles.aprovacaoConcluida06}>
-                <Text style={styles.aprovado}>
-                  Relatório aprovado
-                </Text>
-
-                <Text style={styles.menor}>
-                  A edição está bloqueada.
-                  O documento pode ser consultado e exportado.
-                </Text>
-              </View>
+              <Text style={styles.aprovado}>Relatório aprovado. Edição bloqueada.</Text>
 
               {id && pacienteId ? (
                 <BotaoRelatorioPdf
@@ -812,45 +796,11 @@ export default function DetalheAvaliacaoScreen() {
             </>
           ) : (
             <>
-              <View style={styles.orientacaoRevisao06}>
-                <Text style={styles.subtitulo}>
-                  Finalizar revisão profissional
-                </Text>
-
-                <Text style={styles.menor}>
-                  Confira o conteúdo e salve eventuais alterações
-                  antes de aprovar o relatório.
-                </Text>
-
-                <Text style={styles.menor}>
-                  A aprovação do relatório é independente
-                  da aprovação das marcações da fotografia.
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={[
-                  styles.botaoSecundario06,
-                  salvando && { opacity: 0.5 },
-                ]}
-                onPress={salvar}
-                disabled={salvando}
-              >
-                <Text style={styles.textoSecundario06}>
-                  {salvando ? 'Aguarde...' : 'Salvar revisão'}
-                </Text>
+              <TouchableOpacity style={styles.botao} onPress={salvar} disabled={salvando}>
+                <Text style={styles.botaoTexto}>Salvar revisão</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={[
-                  styles.botao,
-                  salvando && { opacity: 0.5 },
-                ]}
-                onPress={aprovar}
-                disabled={salvando}
-              >
+              <TouchableOpacity style={styles.botao} onPress={aprovar} disabled={salvando}>
                 <Text style={styles.botaoTexto}>
                   {gerarPdfAoAprovar ? 'Confirmar e Gerar Relatório' : 'Aprovar relatório'}
                 </Text>
@@ -933,58 +883,6 @@ export default function DetalheAvaliacaoScreen() {
 }
 
 const styles = StyleSheet.create({
-  alertasTecnicos06: {
-    backgroundColor: '#fffbeb',
-    borderWidth: 1,
-    borderColor: '#f0d89c',
-    borderRadius: 10,
-    padding: 16,
-    marginVertical: 14,
-  },
-
-  tituloAlerta06: {
-    color: '#92400e',
-    fontWeight: '700',
-    fontSize: 15,
-    marginBottom: 8,
-  },
-
-  orientacaoRevisao06: {
-    borderTopWidth: 1,
-    borderTopColor: '#dbe4ec',
-    paddingTop: 18,
-    marginTop: 14,
-    marginBottom: 14,
-    gap: 5,
-  },
-
-  botaoSecundario06: {
-    borderWidth: 1,
-    borderColor: '#005088',
-    backgroundColor: '#ffffff',
-    borderRadius: 9,
-    minHeight: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 14,
-    marginBottom: 10,
-  },
-
-  textoSecundario06: {
-    color: '#005088',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-
-  aprovacaoConcluida06: {
-    backgroundColor: '#f0fdf4',
-    borderWidth: 1,
-    borderColor: '#bbf7d0',
-    borderRadius: 10,
-    padding: 16,
-    marginVertical: 12,
-  },
-
   pagina05B: {
     flex: 1,
     backgroundColor: '#f5f7fa',
