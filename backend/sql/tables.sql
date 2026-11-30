@@ -324,6 +324,38 @@ CREATE TABLE IF NOT EXISTS comparacoes_multimodais (
     PRIMARY KEY (id_comparacao)
 );
 
+
+-- ============================================================
+-- 12. TERMO DE CONSENTIMENTO
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS termo_consentimento (
+    id_termo INT AUTO_INCREMENT PRIMARY KEY,
+
+    id_paciente_fk INT NOT NULL,
+    id_enfermeiro_fk INT NOT NULL,
+
+    chave_storage VARCHAR(255) NOT NULL UNIQUE,
+    tamanho_bytes INT NOT NULL,
+    sha256 VARCHAR(64) NOT NULL,
+
+    declarado_assinado BOOLEAN NOT NULL DEFAULT FALSE,
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_termo_paciente
+        FOREIGN KEY (id_paciente_fk)
+        REFERENCES paciente(id_paciente),
+
+    CONSTRAINT fk_termo_enfermeiro
+        FOREIGN KEY (id_enfermeiro_fk)
+        REFERENCES enfermeiro(id_enfermeiro),
+
+    INDEX ix_termo_consentimento_id_paciente_fk (
+        id_paciente_fk
+    )
+) ENGINE=InnoDB;
+
 -- ============================================================
 -- VERIFICACAO FINAL
 -- ============================================================

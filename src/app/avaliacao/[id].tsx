@@ -94,7 +94,7 @@ export default function DetalheAvaliacaoScreen() {
 
   const selecaoInicialAplicada = useRef('');
 
-  const scrollResultados = useRef<ScrollView>(null);
+  const scrollResultados = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
   const posicaoRelatorio = useRef(0);
   const [relatorios, setRelatorios] = useState<Relatorio[]>([]);
   const [imagens, setImagens] = useState<ImagensAvaliacao | null>(null);
